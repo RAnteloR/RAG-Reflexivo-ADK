@@ -43,7 +43,7 @@ python main.py           # los dos (modos Simple / Reflexivo / Ambos)
 python compare.py
 ```
 
-El watcher compara por hash SHA-256 lo que hay en `docs/` con Chroma: **nuevo** → vectoriza; **modificado** → reemplaza sus chunks; **borrado** → los elimina. Para probarlo, con el watcher en marcha: `cp demo_nuevos/* docs/`.
+El watcher compara por hash SHA-256 lo que hay en `docs/` con Chroma: **nuevo** → vectoriza; **modificado** → reemplaza sus chunks; **borrado** → los elimina. Para probarlo, con el watcher en marcha: `cp demo_nuevos/postres_tradicionales.txt docs/` (y pregunta «¿Qué lleva la tarta de Santiago?»).
 
 ## Comparación RAG simple vs reflexivo
 
