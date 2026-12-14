@@ -14,9 +14,9 @@ import re
 import unicodedata
 from pathlib import Path
 
-from rag import config, store, watcher
-from rag.reflexivo import RagReflexivo
-from rag.simple import RagSimple
+from comun import config, store, watcher
+from rag_adk.rag import RagReflexivo
+from rag_simple.rag import RagSimple
 
 # tipo: directa | coloquial | multi-doc | gallego | sin_respuesta
 PREGUNTAS = [

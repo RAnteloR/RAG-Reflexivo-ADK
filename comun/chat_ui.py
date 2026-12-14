@@ -1,4 +1,6 @@
 """Chat interactivo: ventana tkinter (por defecto) o bucle de input() en terminal (--cli)."""
+import argparse
+import logging
 import queue
 import threading
 import tkinter as tk
@@ -10,10 +12,34 @@ from .resultado import Resultado
 MODOS = {"Simple": ["simple"], "Reflexivo": ["reflexivo"], "Ambos (comparar)": ["simple", "reflexivo"]}
 
 
-def cargar_sistemas() -> dict:
-    from .reflexivo import RagReflexivo
-    from .simple import RagSimple
-    return {"simple": RagSimple(), "reflexivo": RagReflexivo()}
+TODOS = ("simple", "reflexivo")
+
+
+def modos(claves) -> dict:
+    """Modos de MODOS que se pueden usar con los sistemas cargados."""
+    return {m: cs for m, cs in MODOS.items() if set(cs) <= set(claves)}
+
+
+def cargar_sistemas(claves=TODOS) -> dict:
+    # Importación perezosa: el RAG simple no necesita cargar ADK
+    sistemas = {}
+    if "simple" in claves:
+        from rag_simple.rag import RagSimple
+        sistemas["simple"] = RagSimple()
+    if "reflexivo" in claves:
+        from rag_adk.rag import RagReflexivo
+        sistemas["reflexivo"] = RagReflexivo()
+    return sistemas
+
+
+def lanzar(claves=TODOS):
+    """Punto de entrada común: lee --cli y abre el chat con los sistemas indicados."""
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--cli", action="store_true", help="usar la terminal en vez de tkinter")
+    args = ap.parse_args()
+    for n in ("httpx", "httpcore", "huggingface_hub", "sentence_transformers", "google_genai", "google.adk"):
+        logging.getLogger(n).setLevel(logging.ERROR)
+    run_cli(claves) if args.cli else run_gui(claves)
 
 
 def formatear(r: Resultado) -> str:
@@ -23,11 +49,13 @@ def formatear(r: Resultado) -> str:
 
 
 # ------------------------------------------------------------------ terminal
-def run_cli():
+def run_cli(claves=TODOS):
     print("Cargando modelos…")
-    sistemas = cargar_sistemas()
-    modo = "Reflexivo"
-    print("Escribe tu pregunta. Comandos: /simple  /reflexivo  /ambos  /salir")
+    sistemas = cargar_sistemas(claves)
+    disponibles = modos(claves)
+    modo = "Reflexivo" if "reflexivo" in claves else "Simple"
+    comandos = {"/" + m.split()[0].lower(): m for m in disponibles} if len(disponibles) > 1 else {}
+    print("Escribe tu pregunta. Comandos:", "  ".join([*comandos, "/salir"]))
     while True:
         try:
             q = input(f"\n[{modo}] > ").strip()
@@ -37,8 +65,8 @@ def run_cli():
             continue
         if q in ("/salir", "/exit"):
             break
-        if q in ("/simple", "/reflexivo", "/ambos"):
-            modo = {"/simple": "Simple", "/reflexivo": "Reflexivo", "/ambos": "Ambos (comparar)"}[q]
+        if q in comandos:
+            modo = comandos[q]
             print(f"Modo: {modo}")
             continue
         for clave in MODOS[modo]:
@@ -52,8 +80,9 @@ def run_cli():
 
 # ------------------------------------------------------------------ tkinter
 class ChatApp:
-    def __init__(self, root: tk.Tk):
+    def __init__(self, root: tk.Tk, claves=TODOS):
         self.root = root
+        self.claves = claves
         root.title("RAG reflexivo (ADK) · tortilla y comidas tradicionales")
         root.geometry("1100x680")
         self.cola: queue.Queue = queue.Queue()
@@ -63,8 +92,8 @@ class ChatApp:
         sup = ttk.Frame(root, padding=6)
         sup.pack(fill="x")
         ttk.Label(sup, text="Modo:").pack(side="left")
-        self.modo = tk.StringVar(value="Reflexivo")
-        for m in MODOS:
+        self.modo = tk.StringVar(value="Reflexivo" if "reflexivo" in claves else "Simple")
+        for m in modos(claves):
             ttk.Radiobutton(sup, text=m, value=m, variable=self.modo).pack(side="left", padx=6)
         self.estado = ttk.Label(sup, text="Cargando modelos…")
         self.estado.pack(side="right")
@@ -106,7 +135,7 @@ class ChatApp:
 
     def _cargar(self):
         try:
-            self.sistemas = cargar_sistemas()
+            self.sistemas = cargar_sistemas(self.claves)
             self.cola.put(("listo", None))
         except Exception as e:
             self.cola.put(("error", f"No se pudieron cargar los modelos: {e}"))
@@ -162,7 +191,7 @@ class ChatApp:
         self.root.after(100, self._procesar_cola)
 
 
-def run_gui():
+def run_gui(claves=TODOS):
     root = tk.Tk()
-    ChatApp(root)
+    ChatApp(root, claves)
     root.mainloop()

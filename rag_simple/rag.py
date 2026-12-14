@@ -3,8 +3,8 @@ import time
 
 import requests
 
-from . import config, ratelimit, store
-from .resultado import Resultado
+from comun import config, ratelimit, store
+from comun.resultado import Resultado
 
 INSTRUCCIONES = f"""Eres un asistente que responde preguntas usando ÚNICAMENTE los documentos proporcionados.
 - Si la respuesta no está en los documentos, di: "{config.NO_INFO}"

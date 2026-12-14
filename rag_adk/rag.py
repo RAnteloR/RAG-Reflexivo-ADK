@@ -18,8 +18,8 @@ from google.adk.workflow import START, Workflow
 from google.genai import types
 from pydantic import BaseModel, Field
 
-from . import config, ratelimit, store
-from .resultado import Resultado
+from comun import config, ratelimit, store
+from comun.resultado import Resultado
 
 os.environ.setdefault("GOOGLE_GENAI_USE_ENTERPRISE", "FALSE")   # API de Gemini normal, no Vertex AI
 

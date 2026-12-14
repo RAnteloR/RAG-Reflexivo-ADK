@@ -5,10 +5,10 @@ Sistema RAG reflexivo sobre **comidas tradicionales españolas / tortilla de pat
 ## Arquitectura
 
 ```
- docs/  ──(proceso aparte: rag.watcher)──►  chunking → BGE-M3 → ChromaDB  ◄── RAG simple / RAG reflexivo
+ docs/  ──(proceso aparte: comun.watcher)──►  chunking → BGE-M3 → ChromaDB  ◄── RAG simple / RAG reflexivo
 ```
 
-Grafo del RAG reflexivo (`rag/reflexivo.py`):
+Grafo del RAG reflexivo (`rag_adk/rag.py`):
 
 ```
 START → recepcion → recuperar → evaluador → filtrar ─generar──► generador → verificador → decidir
@@ -32,10 +32,12 @@ uv venv --python 3.12 .venv && uv pip install --python .venv/bin/python -r requi
 cp .example.env .env     # GOOGLE_API_KEY y, si hay proxy, GOOGLE_GEMINI_BASE_URL
 
 # Terminal 1: watcher (proceso separado). Indexa lo que falte al arrancar y vigila docs/
-python -m rag.watcher
+python -m comun.watcher
 
-# Terminal 2: chat (tkinter; modos Simple / Reflexivo / Ambos). Con --cli, bucle de input()
-python main.py
+# Terminal 2: chat (tkinter). Con --cli, bucle de input()
+python -m rag_simple     # solo el RAG simple (el antiguo)
+python -m rag_adk        # solo el RAG reflexivo con ADK
+python main.py           # los dos (modos Simple / Reflexivo / Ambos)
 
 # Comparación simple vs reflexivo
 python compare.py
@@ -71,10 +73,11 @@ El watcher compara por hash SHA-256 lo que hay en `docs/` con Chroma: **nuevo** 
 ## Estructura
 
 ```
-main.py          chat (tkinter / --cli)        compare.py     evaluación comparativa
-rag/watcher.py   proceso de indexado           rag/store.py   BGE-M3 + Chroma incremental
-rag/simple.py    RAG simple                    rag/reflexivo.py  RAG reflexivo (ADK Workflow)
-rag/chat_ui.py   interfaz                      rag/ratelimit.py  límite de peticiones/minuto
-docs/            carpeta vigilada              demo_nuevos/   documentos para probar el watcher
+rag_simple/      RAG simple (el antiguo): rag.py
+rag_adk/         RAG reflexivo (ADK Workflow): rag.py
+comun/           lo que comparten: config, loaders, chunking, store (BGE-M3 + Chroma),
+                 watcher, ratelimit, resultado, chat_ui
+main.py          chat con los dos          compare.py     evaluación comparativa
+docs/            carpeta vigilada          demo_nuevos/   documentos para probar el watcher
 rag_reflexivo_workflow.ipynb   notebook de partida
 ```

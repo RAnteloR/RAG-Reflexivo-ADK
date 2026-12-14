@@ -1,7 +1,7 @@
 """Proceso independiente que vigila la carpeta de documentos y vectoriza lo nuevo.
 
-Uso:  python -m rag.watcher            (vigila hasta Ctrl+C)
-      python -m rag.watcher --once     (sincroniza una vez y termina)
+Uso:  python -m comun.watcher          (vigila hasta Ctrl+C)
+      python -m comun.watcher --once   (sincroniza una vez y termina)
 
 Compara el contenido de la carpeta con lo que hay en Chroma (por hash SHA-256):
   - archivo nuevo      -> se vectoriza y se guarda
