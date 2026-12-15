@@ -24,6 +24,14 @@ def get_collection():
     return cliente.get_or_create_collection(config.COLLECTION, metadata={"hnsw:space": "cosine"})
 
 
+def coleccion_actual():
+    """Colección reabierta desde disco. El chat la usa en cada pregunta: Chroma mantiene el índice
+    en memoria por proceso y no ve lo que el watcher (otro proceso) añade después de abrirla."""
+    from chromadb.api.shared_system_client import SharedSystemClient
+    SharedSystemClient.clear_system_cache()
+    return get_collection()
+
+
 def hash_archivo(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 

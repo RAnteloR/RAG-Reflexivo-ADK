@@ -40,6 +40,7 @@ class RagSimple:
     def preguntar(self, pregunta: str) -> Resultado:
         t0 = time.time()
         traza = []
+        self.col = store.coleccion_actual()   # ver lo que indexa el watcher mientras el chat está abierto
         docs = store.buscar(self.col, pregunta, config.SIMPLE_K)
         traza.append(f"🔎 Búsqueda: " + ", ".join(f"{d['id']} ({d['similitud']:.2f})" for d in docs))
         docs = [d for d in docs if d["similitud"] >= config.SIMPLE_MIN_SIMILARITY]

@@ -27,10 +27,7 @@ _col = None
 
 
 def _coleccion():
-    global _col
-    if _col is None:
-        _col = store.get_collection()
-    return _col
+    return store.coleccion_actual()   # reabierta en cada búsqueda para ver lo que indexa el watcher
 
 
 def _modelo(nombre: str) -> Gemini:

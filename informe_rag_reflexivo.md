@@ -33,7 +33,7 @@ Estructura del código:
 
 ## 2. COLECCIÓN DE DOCUMENTOS
 
-Los cuatro documentos de la práctica anterior más dos nuevos:
+Los cuatro documentos de la práctica anterior más dos nuevos. Para la demostración de detección automática (capturas 1 y 2) se añadió después `postres_tradicionales.txt` (crema catalana, tarta de Santiago, arroz con leche), que eleva la base a 13 chunks; las 18 preguntas de la comparativa no dependen de él.
 
 | Archivo | Contenido |
 |---|---|
@@ -44,7 +44,7 @@ Los cuatro documentos de la práctica anterior más dos nuevos:
 | `cocina_fria_verano.txt` (nuevo) | Salmorejo, ajoblanco, pisto |
 | `trucos_tortilla.md` (nuevo) | Sartén, patata ideal, reposo |
 
-Chunking recursivo de 900 caracteres con solapamiento 150 (12 chunks en total). Embeddings `BAAI/bge-m3` normalizados y distancia coseno en ChromaDB.
+Chunking recursivo de 900 caracteres con solapamiento 150 (12 chunks con estos seis documentos). Embeddings `BAAI/bge-m3` normalizados y distancia coseno en ChromaDB.
 
 ## 3. DETECCIÓN DE DOCUMENTOS NUEVOS
 
@@ -93,7 +93,7 @@ Ventana tkinter con selector de modo (Simple, Reflexivo, Ambos), la conversació
 *Captura 3. Pregunta directa: se resuelve a la primera (3 llamadas al LLM: evaluador, generador y verificador).*
 
 [CAPTURA 4]
-*Captura 4. Reflexión en acción: la primera respuesta no contesta, el verificador lo detecta, el reescritor reformula y la segunda búsqueda responde a las dos partes.*
+*Captura 4. Reflexión en acción: la primera respuesta no contesta, el verificador lo detecta, el reescritor reformula y la segunda búsqueda responde a las dos partes (7 llamadas al LLM, 5492 tokens).*
 
 [CAPTURA 5]
 *Captura 5. Pregunta en gallego en modo Ambos: el simple dice no tener la información y el reflexivo responde que es la tortilla de Betanzos.*
@@ -115,18 +115,18 @@ Nota: en el informe anterior se eligió 300/50 y se probó con otro modelo; las 
 
 | Categoría | Sistema | Aciertos | Tiempo medio | Llamadas LLM | Tokens medios |
 |---|---|---|---|---|---|
-| directa | Simple | 5/5 | 0,7 s | 1,0 | 762 |
-| directa | Reflexivo | 5/5 | 15,4 s | 3,0 | 2175 |
-| coloquial | Simple | 4/4 | 4,1 s | 1,0 | 682 |
-| coloquial | Reflexivo | 4/4 | 10,6 s | 3,0 | 2530 |
+| directa | Simple | 5/5 | 0,8 s | 1,0 | 718 |
+| directa | Reflexivo | 5/5 | 12,5 s | 3,0 | 2177 |
+| coloquial | Simple | 4/4 | 0,7 s | 1,0 | 681 |
+| coloquial | Reflexivo | 4/4 | 14,2 s | 3,0 | 2542 |
 | multi-doc | Simple | 2/3 | 0,8 s | 1,0 | 720 |
-| multi-doc | Reflexivo | 3/3 | 20,1 s | 4,3 | 4264 |
-| gallego | Simple | 1/2 | 0,7 s | 1,0 | 742 |
-| gallego | Reflexivo | 2/2 | 7,3 s | 3,0 | 2796 |
-| sin respuesta | Simple | 4/4 | 0,4 s | 0,5 | 340 |
-| sin respuesta | Reflexivo | 4/4 | 23,2 s | 5,0 | 3393 |
-| **TOTAL** | **Simple** | **16/18** | **1,4 s** | **0,9** | **641** |
-| **TOTAL** | **Reflexivo** | **18/18** | **15,9 s** | **3,7** | **2942** |
+| multi-doc | Reflexivo | 3/3 | 18,5 s | 4,3 | 3776 |
+| gallego | Simple | 1/2 | 0,6 s | 1,0 | 734 |
+| gallego | Reflexivo | 2/2 | 9,6 s | 3,0 | 2714 |
+| sin respuesta | Simple | 4/4 | 0,5 s | 0,5 | 340 |
+| sin respuesta | Reflexivo | 4/4 | 16,9 s | 5,0 | 3326 |
+| **TOTAL** | **Simple** | **16/18** | **0,7 s** | **0,9** | **628** |
+| **TOTAL** | **Reflexivo** | **18/18** | **14,5 s** | **3,7** | **2840** |
 
 [CAPTURA 7]
 *Captura 7. Salida de compare.py.*
@@ -140,7 +140,7 @@ Nota: en el informe anterior se eligió 300/50 y se probó con otro modelo; las 
 
 Parte de la mejora se debe a recuperar 4 chunks en vez de 3, no solo a la reflexión. El segundo fallo se explica así; en el primero sí fue decisivo el bucle de reescritura.
 
-**Coste.** El reflexivo hace unas 4 veces más llamadas, gasta unas 4,6 veces más tokens y tarda unas 11 veces más. Los tiempos incluyen esperas del limitador de ritmo, así que sobrestiman la latencia real.
+**Coste.** El reflexivo hace unas 4 veces más llamadas (3,7 frente a 0,9), gasta unas 4,5 veces más tokens y tarda unas 20 veces más. Los tiempos incluyen esperas del limitador de ritmo, así que sobrestiman la latencia real.
 
 **Preguntas fuera de tema.** Aciertan los dos. El simple corta por el umbral y en general no llama al LLM; el reflexivo gasta 5 llamadas para llegar a la misma conclusión.
 
